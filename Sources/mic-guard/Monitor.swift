@@ -5,25 +5,25 @@ import MicGuardCore
 @MainActor
 final class Monitor {
     private var rule: MicGuard
-    private var knownInputs: Set<AudioDeviceID>
+    private var knownDevices: Set<AudioDeviceID> = []
 
     init(window: Double) {
         rule = MicGuard(window: window)
-        knownInputs = Set(Audio.inputDeviceIDs())
     }
 
-    func start() {
-        if let current = Audio.defaultInputID() {
+    func start(applyStartupRule: Bool) {
+        listen(kAudioHardwarePropertyDevices) { $0.devicesChanged() }
+        listen(kAudioHardwarePropertyDefaultInputDevice) { $0.defaultInputChanged() }
+        knownDevices = Set(Audio.deviceIDs())
+        if applyStartupRule, let current = Audio.defaultInputID() {
             handle(.started(defaultInput: Audio.device(current), at: now()))
         }
-        listen(kAudioHardwarePropertyDevices) { $0.inputsChanged() }
-        listen(kAudioHardwarePropertyDefaultInputDevice) { $0.defaultInputChanged() }
     }
 
-    private func inputsChanged() {
-        let inputs = Set(Audio.inputDeviceIDs())
-        let added = inputs.subtracting(knownInputs)
-        knownInputs = inputs
+    private func devicesChanged() {
+        let devices = Set(Audio.deviceIDs())
+        let added = devices.subtracting(knownDevices)
+        knownDevices = devices
         for id in added {
             handle(.deviceAppeared(Audio.device(id), at: now()))
         }
