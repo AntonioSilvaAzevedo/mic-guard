@@ -62,12 +62,20 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.mic-guard.plist
 Recompile e reinstale o executável como na instalação, depois reinicie o agente:
 
 ```bash
-launchctl bootout gui/$(id -u)/local.mic-guard; launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.mic-guard.plist
+launchctl kickstart -k gui/$(id -u)/local.mic-guard
 ```
 
 ## Configuração
 
-A janela padrão é de 5 segundos. Para mudar, adicione o número de segundos como segundo item de `ProgramArguments` no plist instalado e reinicie o agente. Valores inválidos, zero ou negativos voltam para 5.
+A janela padrão é de 5 segundos. Para mudar, adicione o número de segundos como segundo item de `ProgramArguments` no plist instalado e recarregue o agente, porque o `kickstart` não relê o plist. Valores inválidos, zero ou negativos voltam para 5.
+
+```bash
+launchctl bootout gui/$(id -u)/local.mic-guard
+```
+
+```bash
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.mic-guard.plist
+```
 
 ## Desinstalação
 
