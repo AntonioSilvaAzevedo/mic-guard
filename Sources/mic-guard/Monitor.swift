@@ -54,9 +54,8 @@ final class Monitor {
         for monitor: Monitor,
         _ handler: @escaping @MainActor @Sendable (Monitor) -> Void
     ) -> AudioObjectPropertyListenerBlock {
-        { [weak monitor] _, _ in
+        { _, _ in
             DispatchQueue.main.async {
-                guard let monitor else { return }
                 handler(monitor)
             }
         }
