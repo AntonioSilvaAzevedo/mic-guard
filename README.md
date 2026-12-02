@@ -89,7 +89,7 @@ rm ~/Library/LaunchAgents/local.mic-guard.plist ~/.local/bin/mic-guard
 ## Testes
 
 ```bash
-swift test
+scripts/test.sh
 ```
 
 Os testes automatizados cobrem a regra de decisão: Bluetooth dentro e fora da janela, as duas ordens de eventos, escolha manual, USB e entradas virtuais, reconexão, inicialização e microfone interno indisponível.
@@ -100,6 +100,24 @@ Foi verificado manualmente num MacBook Pro com AirPods Pro e AirPods Max:
 - escolha manual pela Central de Controle é respeitada;
 - reconexão com a tampa fechada não troca, e com a tampa aberta troca (confirmado pelo log, por eliminação);
 - o processo volta sozinho depois de encerrado, sem desfazer uma escolha manual.
+
+## Desenvolvimento
+
+| Script | O que faz |
+| --- | --- |
+| `scripts/test.sh` | Roda `swift test` e mostra só falhas, erros e o resumo |
+| `scripts/check-comments.sh` | Falha se houver comentários `//` no código Swift |
+| `scripts/smoke.sh` | Roda o executável, troca a entrada de verdade pelo CoreAudio e falha se o processo cair ou registrar erro de runtime |
+| `scripts/recorder.swift` | Mostra os eventos brutos do CoreAudio: dispositivos, entrada e saída padrão, estado de cada dispositivo |
+| `scripts/audio-input.swift` | Lê e troca a entrada padrão; usado pelo smoke test |
+
+O pre-commit roda `check-comments.sh` e `test.sh`. Para ativar:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+O CI no GitHub Actions roda as mesmas duas checagens a cada push.
 
 ## Limitações
 
